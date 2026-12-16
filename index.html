@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultation Booking App</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+      color: #1e293b;
+    }
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    h2 {
+      font-size: 26px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #4f46e5, #db2777);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      background: #f8fafc;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 22px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #4f46e5, #9333ea, #ec4899);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 20px rgba(147, 51, 234, 0.35);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(147, 51, 234, 0.45);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    #status {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      min-height: 20px;
+    }
+    .success { color: #059669; }
+    .error { color: #dc2626; }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+      margin: 24px 0 18px;
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .entry {
+      background: linear-gradient(135deg, #f5f3ff 0%, #fdf2f8 100%);
+      border-left: 4px solid #8b5cf6;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .entry-service {
+      font-size: 12px;
+      font-weight: 600;
+      color: #7c3aed;
+      background: #ede9fe;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .entry-date {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">Cloud Security & Audit</span>
+      <h2>Book a Session</h2>
+      <p class="subtitle">Schedule your consultation directly into our cloud database</p>
+    </div>
+
+    <form id="bookingForm">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="e.g. abbc ab" required />
+
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="e.g. 1234@example.com" required />
+
+      <label for="date">Preferred Date</label>
+      <input type="date" id="date" required />
+
+      <label for="service">Select Service</label>
+      <select id="service">
+        <option value="Cloud Security Review">Cloud Security Review</option>
+        <option value="Website Audit">Website Audit</option>
+        <option value="Full-Stack Deployment">Full-Stack Deployment</option>
+      </select>
+
+      <button type="submit">Confirm Booking ✨</button>
+    </form>
+
+    <p id="status"></p>
+
+    <div class="divider"></div>
+    <h3><span class="dot"></span> Recent Bookings (Live Database)</h3>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://kmygzjhewqzdgowilrcj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_PlkygvSeT6OdPeH22m7fvw_AdSGJ38K";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function loadBookings() {
+      const { data, error } = await db.from("bookings").select("*").order("id", { ascending: false }).limit(5);
+      const statusEl = document.getElementById("status");
+      if (error) {
+        statusEl.className = "error";
+        statusEl.textContent = "Load error: " + error.message;
+        return;
+      }
+      const list = document.getElementById("list");
+      list.innerHTML = (data || []).length
+        ? data.map(b => `
+            <div class="entry">
+              <div>
+                <strong>${b.name}</strong>
+                <div class="entry-date">${b.date}</div>
+              </div>
+              <span class="entry-service">${b.service}</span>
+            </div>
+          `).join("")
+        : `<p style="font-size:13px;color:#94a3b8;text-align:center;">No bookings yet. Be the first!</p>`;
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("status");
+      statusEl.textContent = "Saving...";
+      statusEl.className = "";
+
+      const { error } = await db.from("bookings").insert([{
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        date: document.getElementById("date").value,
+        service: document.getElementById("service").value
+      }]);
+
+      if (error) {
+        statusEl.className = "error";
+        statusEl.textContent = "Error: " + error.message;
+      } else {
+        statusEl.className = "success";
+        statusEl.textContent = "Booking saved to cloud database!";
+        e.target.reset();
+        loadBookings();
+      }
+    });
+
+    loadBookings();
+  </script>
+</body>
+</html>
+
