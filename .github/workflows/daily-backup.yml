@@ -1,0 +1,26 @@
+name: Scheduled Daily Backup
+
+on:
+  schedule:
+    # Runs automatically every day at 02:00 UTC (07:30 AM IST)
+    - cron: '0 2 * * *'
+  workflow_dispatch: # Allows manual testing anytime
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Create Timestamped Backup Archive
+        run: |
+          mkdir -p backups
+          tar -czf backups/booking-app-backup-$(date +%Y-%m-%d).tar.gz index.html
+
+      - name: Upload Backup Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-site-backup-${{ github.run_id }}
+          path: backups/
+          retention-days: 30
